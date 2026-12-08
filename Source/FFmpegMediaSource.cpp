@@ -1051,7 +1051,7 @@ namespace winrt::FFmpegInteropX::implementation
                         continue;
                     }
 
-                    if (hwConfig->pix_fmt == AV_PIX_FMT_D3D12 && hwConfig->device_type == AV_HWDEVICE_TYPE_D3D12VA && !d3d12Config)
+                    if (hwConfig->pix_fmt == AV_PIX_FMT_D3D12 && hwConfig->device_type == AV_HWDEVICE_TYPE_D3D12VA && !d3d12Config && !config->Video().ForceDirectX11Decoder())
                     {
                         d3d12Config = hwConfig;
                     }

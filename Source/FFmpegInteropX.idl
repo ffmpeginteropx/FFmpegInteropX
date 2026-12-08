@@ -746,6 +746,10 @@ namespace FFmpegInteropX
         ///<summary>Initial FFmpeg video filters. Might be changed later through FFmpegMediaSource.SetFFmpegVideoFilters().</summary>
         ///<remarks>Using FFmpeg video filters will degrade playback performance, since they run on the CPU and not on the GPU.</remarks>
         String FFmpegVideoFilters{ get; set; };
+
+        ///<summary>Used in combination with VideoDecoderMode.Automatic, when set to true, forces the system to choose directx11 over dirext12 when both are available.</summary>
+        ///<remarks>This might improve video decoding performance and stability on older systems or systems which do not fully support directx12.</remarks>
+        Boolean ForceDirectX11Decoder{ get; set; };
     };
 
     runtimeclass SubtitlesConfig
