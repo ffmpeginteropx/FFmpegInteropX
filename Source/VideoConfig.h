@@ -52,5 +52,8 @@ namespace winrt::FFmpegInteropX::implementation
         ///<remarks>Using FFmpeg video filters will degrade playback performance, since they run on the CPU and not on the GPU.</remarks>
         PROPERTY_CONST(FFmpegVideoFilters, hstring, {});
 
+        ///<summary>Used in combination with VideoDecoderMode.Automatic, when set to true, forces the system to choose directx11 over dirext12 when both are available.</summary>
+        PROPERTY(ForceDirectX11Decoder, bool, false);
+
     };
 }
