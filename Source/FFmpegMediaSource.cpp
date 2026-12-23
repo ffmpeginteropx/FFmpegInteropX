@@ -74,7 +74,6 @@ namespace winrt::FFmpegInteropX::implementation
     winrt::com_ptr<FFmpegMediaSource> FFmpegMediaSource::CreateFromStream(
         IRandomAccessStream const& stream,
         winrt::com_ptr<MediaSourceConfig> const& config,
-        
         bool useHdr)
     {
         auto interopMSS = winrt::make_self<FFmpegMediaSource>(config,  useHdr);
@@ -89,7 +88,6 @@ namespace winrt::FFmpegInteropX::implementation
     winrt::com_ptr<FFmpegMediaSource> FFmpegMediaSource::CreateFromInputStream(
         IInputStream const& stream,
         winrt::com_ptr<MediaSourceConfig> const& config,
-        
         bool useHdr)
     {
         auto interopMSS = winrt::make_self<FFmpegMediaSource>(config,  useHdr);
@@ -104,7 +102,6 @@ namespace winrt::FFmpegInteropX::implementation
     winrt::com_ptr<FFmpegMediaSource> FFmpegMediaSource::CreateFromUri(
         hstring const& uri,
         winrt::com_ptr<MediaSourceConfig> const& config,
-        
         bool useHdr)
     {
         auto interopMSS = winrt::make_self<FFmpegMediaSource>(config,  useHdr);
@@ -448,7 +445,7 @@ namespace winrt::FFmpegInteropX::implementation
     {
         winrt::apartment_context caller; // Capture calling context.
         auto configImpl = config.as<winrt::FFmpegInteropX::implementation::MediaSourceConfig>();
-        bool useHdr = false;
+        bool useHdr = CheckUseHdr(configImpl);
         co_await winrt::resume_background();
         auto result = CreateFromStream(stream, configImpl, useHdr);
         co_await caller;
@@ -460,7 +457,7 @@ namespace winrt::FFmpegInteropX::implementation
     {
         winrt::apartment_context caller; // Capture calling context.
         auto configImpl = config.as<winrt::FFmpegInteropX::implementation::MediaSourceConfig>();
-        bool useHdr = false;
+        bool useHdr = CheckUseHdr(configImpl);;
         co_await winrt::resume_background();
         auto result = CreateFromInputStream(stream, configImpl, useHdr);
         co_await caller;
@@ -472,7 +469,7 @@ namespace winrt::FFmpegInteropX::implementation
     {
         winrt::apartment_context caller; // Capture calling context.
         auto configImpl = config.as<winrt::FFmpegInteropX::implementation::MediaSourceConfig>();
-        bool useHdr = false;
+        bool useHdr = CheckUseHdr(configImpl);;
         co_await winrt::resume_background();
         auto result = CreateFromUri(uri, configImpl, useHdr);
         co_await caller;
@@ -1641,7 +1638,6 @@ namespace winrt::FFmpegInteropX::implementation
         hstring streamName,
         winrt::FFmpegInteropX::MediaSourceConfig const& config,
         VideoStreamDescriptor videoDescriptor,
-        
         bool useHdr)
     {
         winrt::apartment_context caller; // Capture calling context.
@@ -2072,9 +2068,9 @@ namespace winrt::FFmpegInteropX::implementation
         return result;
     }
 
-    void FFmpegMediaSource::CheckUseHdr(winrt::com_ptr<MediaSourceConfig> const& config, bool checkDisplayInformation, bool& useHdr)
+    bool FFmpegMediaSource::CheckUseHdr(winrt::com_ptr<MediaSourceConfig> const& config)
     {
-        useHdr = config->Video().HdrSupport() == HdrSupport::Enabled;
+        return config->Video().HdrSupport() == HdrSupport::Enabled;
     }
 
     std::shared_ptr<MediaSampleProvider> FFmpegMediaSource::CreateVideoSampleProvider(AVStream* avStream, AVCodecContext* avVideoCodecCtx, int index)
