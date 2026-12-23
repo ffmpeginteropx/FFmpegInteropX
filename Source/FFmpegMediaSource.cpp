@@ -16,10 +16,6 @@
 #include "FFmpegReader.h"
 #include "PlatformInfo.h"
 
-#ifdef Win32
-#include <winrt/Microsoft.Graphics.Display.h>
-#endif
-
 void free_buffer(void* lpVoid);
 
 namespace winrt::FFmpegInteropX::implementation
@@ -39,10 +35,9 @@ namespace winrt::FFmpegInteropX::implementation
     std::mutex isRegisteredMutex;
 
     FFmpegMediaSource::FFmpegMediaSource(winrt::com_ptr<MediaSourceConfig> const& interopConfig,
-         uint64_t windowId, bool useHdr)
+          bool useHdr)
         : config(interopConfig)
-        , isFirstSeek(true)
-        , windowId(windowId)
+        , isFirstSeek(true)        
         , useHdr(useHdr)
     {
         avDict = NULL;
@@ -79,10 +74,9 @@ namespace winrt::FFmpegInteropX::implementation
     winrt::com_ptr<FFmpegMediaSource> FFmpegMediaSource::CreateFromStream(
         IRandomAccessStream const& stream,
         winrt::com_ptr<MediaSourceConfig> const& config,
-        uint64_t windowId,
         bool useHdr)
     {
-        auto interopMSS = winrt::make_self<FFmpegMediaSource>(config, windowId, useHdr);
+        auto interopMSS = winrt::make_self<FFmpegMediaSource>(config,  useHdr);
         auto hr = interopMSS->CreateMediaStreamSource(stream);
         if (!SUCCEEDED(hr))
         {
@@ -94,10 +88,9 @@ namespace winrt::FFmpegInteropX::implementation
     winrt::com_ptr<FFmpegMediaSource> FFmpegMediaSource::CreateFromInputStream(
         IInputStream const& stream,
         winrt::com_ptr<MediaSourceConfig> const& config,
-        uint64_t windowId,
         bool useHdr)
     {
-        auto interopMSS = winrt::make_self<FFmpegMediaSource>(config, windowId, useHdr);
+        auto interopMSS = winrt::make_self<FFmpegMediaSource>(config,  useHdr);
         auto hr = interopMSS->CreateMediaStreamSource(stream);
         if (!SUCCEEDED(hr))
         {
@@ -109,10 +102,9 @@ namespace winrt::FFmpegInteropX::implementation
     winrt::com_ptr<FFmpegMediaSource> FFmpegMediaSource::CreateFromUri(
         hstring const& uri,
         winrt::com_ptr<MediaSourceConfig> const& config,
-        uint64_t windowId,
         bool useHdr)
     {
-        auto interopMSS = winrt::make_self<FFmpegMediaSource>(config, windowId, useHdr);
+        auto interopMSS = winrt::make_self<FFmpegMediaSource>(config,  useHdr);
         auto hr = interopMSS->CreateMediaStreamSource(uri);
         if (!SUCCEEDED(hr))
         {
@@ -449,55 +441,39 @@ namespace winrt::FFmpegInteropX::implementation
     }
 
     IAsyncOperation<FFmpegInteropX::FFmpegMediaSource> FFmpegMediaSource::CreateFromStreamInternalAsync(
-        IRandomAccessStream stream, FFmpegInteropX::MediaSourceConfig config, uint64_t windowId)
+        IRandomAccessStream stream, FFmpegInteropX::MediaSourceConfig config)
     {
         winrt::apartment_context caller; // Capture calling context.
         auto configImpl = config.as<winrt::FFmpegInteropX::implementation::MediaSourceConfig>();
-        bool useHdr = false;
-        CheckUseHdr(configImpl, IsOnUIThread(), useHdr, windowId);
+        bool useHdr = CheckUseHdr(configImpl);
         co_await winrt::resume_background();
-        auto result = CreateFromStream(stream, configImpl, windowId, useHdr);
+        auto result = CreateFromStream(stream, configImpl, useHdr);
         co_await caller;
         co_return result.as<FFmpegInteropX::FFmpegMediaSource>();
     }
 
     IAsyncOperation<FFmpegInteropX::FFmpegMediaSource> FFmpegMediaSource::CreateFromInputStreamInternalAsync(
-        IInputStream stream, FFmpegInteropX::MediaSourceConfig config, uint64_t windowId)
+        IInputStream stream, FFmpegInteropX::MediaSourceConfig config)
     {
         winrt::apartment_context caller; // Capture calling context.
         auto configImpl = config.as<winrt::FFmpegInteropX::implementation::MediaSourceConfig>();
-        bool useHdr = false;
-        CheckUseHdr(configImpl, IsOnUIThread(), useHdr, windowId);
+        bool useHdr = CheckUseHdr(configImpl);;
         co_await winrt::resume_background();
-        auto result = CreateFromInputStream(stream, configImpl, windowId, useHdr);
+        auto result = CreateFromInputStream(stream, configImpl, useHdr);
         co_await caller;
         co_return result.as<FFmpegInteropX::FFmpegMediaSource>();
     }
 
     IAsyncOperation<FFmpegInteropX::FFmpegMediaSource> FFmpegMediaSource::CreateFromUriInternalAsync(
-        hstring uri, FFmpegInteropX::MediaSourceConfig config, uint64_t windowId)
+        hstring uri, FFmpegInteropX::MediaSourceConfig config)
     {
         winrt::apartment_context caller; // Capture calling context.
         auto configImpl = config.as<winrt::FFmpegInteropX::implementation::MediaSourceConfig>();
-        bool useHdr = false;
-        CheckUseHdr(configImpl, IsOnUIThread(), useHdr, windowId);
+        bool useHdr = CheckUseHdr(configImpl);;
         co_await winrt::resume_background();
-        auto result = CreateFromUri(uri, configImpl, windowId, useHdr);
+        auto result = CreateFromUri(uri, configImpl, useHdr);
         co_await caller;
         co_return result.as<FFmpegInteropX::FFmpegMediaSource>();
-    }
-
-    bool FFmpegMediaSource::IsOnUIThread()
-    {
-#ifdef Win32
-        if (PlatformInfo::IsWinUI())
-        {
-            return DispatcherQueue::GetForCurrentThread() != nullptr;
-        }
-        return winrt::Windows::System::DispatcherQueue::GetForCurrentThread() != nullptr;
-#else
-        return DispatcherQueue::GetForCurrentThread() != nullptr;
-#endif
     }
 
     static int is_hwaccel_pix_fmt(enum AVPixelFormat pix_fmt)
@@ -1662,7 +1638,6 @@ namespace winrt::FFmpegInteropX::implementation
         hstring streamName,
         winrt::FFmpegInteropX::MediaSourceConfig const& config,
         VideoStreamDescriptor videoDescriptor,
-        uint64_t windowId,
         bool useHdr)
     {
         winrt::apartment_context caller; // Capture calling context.
@@ -1690,7 +1665,7 @@ namespace winrt::FFmpegInteropX::implementation
             subConfig->AdditionalFFmpegSubtitleOptions.Insert(L"subfps",
                 winrt::box_value(winrt::to_hstring(videoDescriptor.EncodingProperties().FrameRate().Numerator()) + L"/" + winrt::to_hstring(videoDescriptor.EncodingProperties().FrameRate().Denominator())));
         }
-        auto externalSubsParser = FFmpegMediaSource::CreateFromStream(stream, subConfig, windowId, useHdr);
+        auto externalSubsParser = FFmpegMediaSource::CreateFromStream(stream, subConfig, useHdr);
 
         if (externalSubsParser->SubtitleStreams().Size() > 0)
         {
@@ -1725,7 +1700,7 @@ namespace winrt::FFmpegInteropX::implementation
         co_await winrt::resume_background();
         auto videoDescriptor = currentVideoStream ? (currentVideoStream->StreamDescriptor()).as<VideoStreamDescriptor>() : nullptr;
 
-        auto externalSubsParser = (co_await ReadExternalSubtitleStreamAsync(stream, streamName, config.as<winrt::FFmpegInteropX::MediaSourceConfig>(), videoDescriptor, windowId, useHdr)).as<winrt::FFmpegInteropX::implementation::FFmpegMediaSource>();
+        auto externalSubsParser = (co_await ReadExternalSubtitleStreamAsync(stream, streamName, config.as<winrt::FFmpegInteropX::MediaSourceConfig>(), videoDescriptor, useHdr)).as<winrt::FFmpegInteropX::implementation::FFmpegMediaSource>();
 
         Collections::IVectorView<FFmpegInteropX::SubtitleStreamInfo> result;
         {
@@ -2093,97 +2068,9 @@ namespace winrt::FFmpegInteropX::implementation
         return result;
     }
 
-    void FFmpegMediaSource::CheckUseHdr(winrt::com_ptr<MediaSourceConfig> const& config, bool checkDisplayInformation, bool& useHdr, uint64_t& windowId)
+    bool FFmpegMediaSource::CheckUseHdr(winrt::com_ptr<MediaSourceConfig> const& config)
     {
-        switch (config->Video().HdrSupport())
-        {
-        case HdrSupport::Enabled:
-            useHdr = true;
-            break;
-        case HdrSupport::Automatic:
-
-            if (checkDisplayInformation)
-            {
-                try
-                {
-#ifdef Win32
-                    if (PlatformInfo::IsWinUI())
-                    {
-                        useHdr = Win32CheckHdr(windowId);
-                    }
-                    else
-                    {
-                        useHdr = UwpCheckUseHdr(windowId);
-                    }
-#else // UWP
-                    useHdr = UwpCheckUseHdr(windowId);
-#endif // Win32
-                }
-                catch (...)
-                {
-                }
-            }
-            break;
-        default:
-            break;
-        }
-    }
-
-#ifdef Win32
-
-    bool FFmpegMediaSource::Win32CheckHdr(uint64_t& windowId)
-    {
-        if (windowId)
-        {
-            Microsoft::UI::WindowId id{ windowId };
-            auto displayInfo = Microsoft::Graphics::Display::DisplayInformation::CreateForWindowId(id);
-            if (displayInfo)
-            {
-                auto colorInfo = displayInfo.GetAdvancedColorInfo();
-                if (colorInfo.CurrentAdvancedColorKind() == Microsoft::Graphics::Display::DisplayAdvancedColorKind::HighDynamicRange)
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-#endif //Win32
-
-
-    bool FFmpegMediaSource::UwpCheckUseHdr(uint64_t& windowId)
-    {
-        UNREFERENCED_PARAMETER(windowId);
-
-        if (PlatformInfo::IsXbox())
-        {
-            // HdmiDisplayInformation is xbox only, DisplayInformation is non-xbox only, each being null in the other case
-            auto hdmiDisplayInfo = Windows::Graphics::Display::Core::HdmiDisplayInformation::GetForCurrentView();
-            if (hdmiDisplayInfo)
-            {
-                auto currentDisplayMode = hdmiDisplayInfo.GetCurrentDisplayMode();
-                if (currentDisplayMode && currentDisplayMode.ColorSpace() == Windows::Graphics::Display::Core::HdmiDisplayColorSpace::BT2020)
-                {
-                    return true;
-                }
-            }
-        }
-        else
-        {
-            auto displayInfo = Windows::Graphics::Display::DisplayInformation::GetForCurrentView();
-            if (displayInfo)
-            {
-                auto colorInfo = displayInfo.GetAdvancedColorInfo();
-                if (colorInfo.CurrentAdvancedColorKind() == Windows::Graphics::Display::AdvancedColorKind::HighDynamicRange)
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return config->Video().HdrSupport() == HdrSupport::Enabled;
     }
 
     std::shared_ptr<MediaSampleProvider> FFmpegMediaSource::CreateVideoSampleProvider(AVStream* avStream, AVCodecContext* avVideoCodecCtx, int index)

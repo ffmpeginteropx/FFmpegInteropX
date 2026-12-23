@@ -51,7 +51,6 @@ namespace FFmpegInteropX
 
     enum HdrSupport
     {
-        Automatic,
         Enabled,
         Disabled
     };
@@ -439,22 +438,6 @@ namespace FFmpegInteropX
 #endif
     runtimeclass FFmpegMediaSource : Windows.Foundation.IClosable
     {
-#ifdef Win32
-
-        ///<summary>Creates a FFmpegMediaSource from a stream.</summary>
-        static Windows.Foundation.IAsyncOperation<FFmpegMediaSource> CreateFromStreamAsync(Windows.Storage.Streams.IRandomAccessStream stream, MediaSourceConfig config, UInt64 windowId);
-
-        ///<summary>Creates a FFmpegMediaSource from a input stream.</summary>
-        static Windows.Foundation.IAsyncOperation<FFmpegMediaSource> CreateFromInputStreamAsync(Windows.Storage.Streams.IInputStream stream, MediaSourceConfig config, UInt64 windowId);
-
-        ///<summary>Creates a FFmpegMediaSource from a Uri.</summary>
-        static Windows.Foundation.IAsyncOperation<FFmpegMediaSource> CreateFromUriAsync(String uri, MediaSourceConfig config, UInt64 windowId);
-
-        ///<summary>Creates a FFmpegMediaSource from a file.</summary>
-        static Windows.Foundation.IAsyncOperation<FFmpegMediaSource> CreateFromFileAsync(String fileName, MediaSourceConfig config, UInt64 windowId);
-
-#endif
-
         ///<summary>Creates a FFmpegMediaSource from a stream.</summary>
         static Windows.Foundation.IAsyncOperation<FFmpegMediaSource> CreateFromStreamAsync(Windows.Storage.Streams.IRandomAccessStream stream, MediaSourceConfig config);
 
@@ -706,7 +689,7 @@ namespace FFmpegInteropX
         ///<summary>The video decoder mode. Default is Automatic.</summary>
         VideoDecoderMode VideoDecoderMode{ get; set; };
 
-        ///<summary>The HDR color support mode. Default is Automatic.</summary>
+        ///<summary>The HDR color support mode. Default is Enabled.</summary>
         HdrSupport HdrSupport{ get; set; };
 
         ///<summary>Max profile allowed for H264 system decoder. Default: High Profile (100). See AV_PROFILE_H264_* values.</summary>

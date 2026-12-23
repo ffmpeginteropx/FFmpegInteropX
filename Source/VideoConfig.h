@@ -13,7 +13,7 @@ namespace winrt::FFmpegInteropX::implementation
         PROPERTY(VideoDecoderMode, FFmpegInteropX::VideoDecoderMode, VideoDecoderMode::Automatic);
 
         ///<summary>Sets the HDR color support mode. Default is Automatic.</summary>
-        PROPERTY(HdrSupport, FFmpegInteropX::HdrSupport, HdrSupport::Automatic);
+        PROPERTY(HdrSupport, FFmpegInteropX::HdrSupport, HdrSupport::Enabled);
 
         ///<summary>Max profile allowed for H264 system decoder. Default: High Profile (100). See AV_PROFILE_H264_* values.</summary>
         PROPERTY(SystemDecoderH264MaxProfile, int32_t, AV_PROFILE_H264_HIGH);
