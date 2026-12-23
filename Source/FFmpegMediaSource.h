@@ -17,44 +17,11 @@ namespace winrt::FFmpegInteropX::implementation
     using namespace winrt::Windows::Media::Playback;
     using namespace winrt::Windows::Storage::Streams;
 
-#ifdef Win32
-    using namespace winrt::Microsoft::UI::Dispatching;
-#else
-    using namespace winrt::Windows::System;
-#endif
-
     using namespace TextEncoding;
 
     struct FFmpegMediaSource : FFmpegMediaSourceT<FFmpegMediaSource>
     {
         virtual ~FFmpegMediaSource();
-
-#ifdef Win32
-        ///<summary>Creates a FFmpegMediaSource from a stream.</summary>
-        static IAsyncOperation<FFmpegInteropX::FFmpegMediaSource> CreateFromStreamAsync(IRandomAccessStream stream, FFmpegInteropX::MediaSourceConfig config)
-        {
-            return CreateFromStreamInternalAsync(stream, config, windowId);
-        }
-
-        ///<summary>Creates a FFmpegMediaSource from a input stream.</summary>
-        static IAsyncOperation<FFmpegInteropX::FFmpegMediaSource> CreateFromInputStreamAsync(IInputStream stream, FFmpegInteropX::MediaSourceConfig config)
-        {
-            return CreateFromInputStreamInternalAsync(stream, config, windowId);
-        }
-
-        ///<summary>Creates a FFmpegMediaSource from a Uri.</summary>
-        static IAsyncOperation<FFmpegInteropX::FFmpegMediaSource> CreateFromUriAsync(hstring uri, FFmpegInteropX::MediaSourceConfig config)
-        {
-            return CreateFromUriInternalAsync(uri, config, windowId);
-        }
-
-        ///<summary>Creates a FFmpegMediaSource from a file.</summary>
-        static IAsyncOperation<FFmpegInteropX::FFmpegMediaSource> CreateFromFileAsync(hstring fileName, FFmpegInteropX::MediaSourceConfig config)
-        {
-            return CreateFromUriInternalAsync(fileName, config, windowId);
-        }
-#endif
-
 
         ///<summary>Creates a FFmpegMediaSource from a stream.</summary>
         static IAsyncOperation<FFmpegInteropX::FFmpegMediaSource> CreateFromStreamAsync(IRandomAccessStream stream, FFmpegInteropX::MediaSourceConfig config)
@@ -96,13 +63,13 @@ namespace winrt::FFmpegInteropX::implementation
         ///<summary>Creates a FFmpegMediaSource from a file.</summary>
         static IAsyncOperation<FFmpegInteropX::FFmpegMediaSource> CreateFromFileAsync(hstring fileName, FFmpegInteropX::MediaSourceConfig config)
         {
-            return CreateFromUriInternalAsync(fileName, config, 0);
+            return CreateFromUriInternalAsync(fileName, config);
         }
 
         ///<summary>Creates a FFmpegMediaSource from a file.</summary>
         static IAsyncOperation<FFmpegInteropX::FFmpegMediaSource> CreateFromFileAsync(hstring fileName)
         {
-            return CreateFromUriInternalAsync(fileName, FFmpegInteropX::MediaSourceConfig(), 0);
+            return CreateFromUriInternalAsync(fileName, FFmpegInteropX::MediaSourceConfig());
         }
 #endif
 
@@ -266,8 +233,7 @@ namespace winrt::FFmpegInteropX::implementation
         MediaThumbnailData ExtractThumbnail(AVStream* avStream);
 
         void Close(bool onMediaSourceClosed);
-        static bool IsOnUIThread();
-
+   
     public://internal:
         static IAsyncOperation<winrt::FFmpegInteropX::FFmpegMediaSource> ReadExternalSubtitleStreamAsync(IRandomAccessStream stream, hstring streamName, winrt::FFmpegInteropX::MediaSourceConfig const& config, VideoStreamDescriptor videoDescriptor, bool useHdr);
         static IAsyncOperation<FFmpegInteropX::FFmpegMediaSource> CreateFromStreamInternalAsync(IRandomAccessStream stream, FFmpegInteropX::MediaSourceConfig config);

@@ -16,10 +16,6 @@
 #include "FFmpegReader.h"
 #include "PlatformInfo.h"
 
-#ifdef Win32
-#include <winrt/Microsoft.Graphics.Display.h>
-#endif
-
 void free_buffer(void* lpVoid);
 
 namespace winrt::FFmpegInteropX::implementation
@@ -481,19 +477,6 @@ namespace winrt::FFmpegInteropX::implementation
         auto result = CreateFromUri(uri, configImpl, useHdr);
         co_await caller;
         co_return result.as<FFmpegInteropX::FFmpegMediaSource>();
-    }
-
-    bool FFmpegMediaSource::IsOnUIThread()
-    {
-#ifdef Win32
-        if (PlatformInfo::IsWinUI())
-        {
-            return DispatcherQueue::GetForCurrentThread() != nullptr;
-        }
-        return winrt::Windows::System::DispatcherQueue::GetForCurrentThread() != nullptr;
-#else
-        return DispatcherQueue::GetForCurrentThread() != nullptr;
-#endif
     }
 
     static int is_hwaccel_pix_fmt(enum AVPixelFormat pix_fmt)

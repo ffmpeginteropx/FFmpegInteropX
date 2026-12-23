@@ -106,6 +106,8 @@
     <None Include="..\Build-VideoEffects.ps1">
       <Filter>Build</Filter>
     </None>
+    <None Include="..\Build\FFmpegInteropX.UWP.nuspec" />
+    <None Include="..\Release.ps1" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="CodecChecker.h" />

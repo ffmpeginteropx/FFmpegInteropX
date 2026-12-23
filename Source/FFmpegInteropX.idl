@@ -438,22 +438,6 @@ namespace FFmpegInteropX
 #endif
     runtimeclass FFmpegMediaSource : Windows.Foundation.IClosable
     {
-#ifdef Win32
-
-        ///<summary>Creates a FFmpegMediaSource from a stream.</summary>
-        static Windows.Foundation.IAsyncOperation<FFmpegMediaSource> CreateFromStreamAsync(Windows.Storage.Streams.IRandomAccessStream stream, MediaSourceConfig config);
-
-        ///<summary>Creates a FFmpegMediaSource from a input stream.</summary>
-        static Windows.Foundation.IAsyncOperation<FFmpegMediaSource> CreateFromInputStreamAsync(Windows.Storage.Streams.IInputStream stream, MediaSourceConfig config);
-
-        ///<summary>Creates a FFmpegMediaSource from a Uri.</summary>
-        static Windows.Foundation.IAsyncOperation<FFmpegMediaSource> CreateFromUriAsync(String uri, MediaSourceConfig config);
-
-        ///<summary>Creates a FFmpegMediaSource from a file.</summary>
-        static Windows.Foundation.IAsyncOperation<FFmpegMediaSource> CreateFromFileAsync(String fileName, MediaSourceConfig config);
-
-#endif
-
         ///<summary>Creates a FFmpegMediaSource from a stream.</summary>
         static Windows.Foundation.IAsyncOperation<FFmpegMediaSource> CreateFromStreamAsync(Windows.Storage.Streams.IRandomAccessStream stream, MediaSourceConfig config);
 
